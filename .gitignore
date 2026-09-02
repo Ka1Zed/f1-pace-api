@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.ruff_cache/
+*.pyc
+
+cache/
+
+clean_laps.csv
+
+.vscode/
+.DS_Store
