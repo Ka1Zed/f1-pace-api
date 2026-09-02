@@ -38,7 +38,7 @@ the standing-start lap removed exactly one row instead of twenty-one.
 | no pit laps | `PitInTime` and `PitOutTime` both null | 1314 |
 | no first lap | `LapNumber != 1` | 1293 |
 | green flag | `TrackStatus == '1'` | 1231 |
-| within 107% | slower than 1.07 × driver median | 1231 |
+| within 107% | lap time <= 1.07 × driver median | 1231 |
 
 Notes:
 
@@ -93,41 +93,42 @@ intercept only.
 
 ### Why HARD looks worse than SOFT
 
-- **Fuel burn offsets wear.** The car sheds roughly 0.03–0.05 s/lap as fuel
-  drains, and this is subtracted from every slope. Nine of the 65 stints come
-  out negative — cars getting faster as tyres age.
 - **Stint context is not random.** HARD stints average 21 laps (max 43), SOFT 17.
   The 18 laps run past 35 laps of tyre life all belong to two midfield drivers
   (BOR, LIN) on a one-stop, whose own medians are 87.1 and 86.7 s. Their pace,
   not their rubber, lifts the HARD slope.
-- **SOFT is noisy.** Slope std is 0.087 s/lap against a median of 0.009 — an
+- **SOFT is noisy.** Slope std is 0.117 s/lap against a median of 0.009 — an
   order of magnitude larger than the effect, ranging from −0.31 to +0.25 across
   stints. HARD is far more consistent (std 0.044, median 0.042). Raising the
-  minimum stint length from 6 to 10 laps barely changed this, so the spread is a
-  property of the compound rather than an artefact of short samples.
+  minimum stint length from 6 to 10 laps drops two SOFT stints and brings the
+  std to 0.087, still nine times the median, so the spread is a property of the
+  compound rather than an artefact of short samples.
+- **Fuel burn cannot be the explanation.** It is close to constant per lap, so
+  it is subtracted from all three compounds alike: it lowers every slope by the
+  same amount and leaves their order intact. It explains why nine of the 65
+  stints come out negative, not why HARD sits above SOFT.
 
 ## SQL
 
 The cleaned laps are exported to PostgreSQL (table `laps`) and the aggregation
-steps are reimplemented as queries in `queries.sql`. Same results, different
-tool.
+steps are reimplemented as queries in `queries.sql`.
 
 The pandas and SQL idioms map onto each other directly:
 
 | pandas | PostgreSQL |
 |--------|------------|
 | `groupby('Driver')['LapTimeSec'].agg(...)` | `GROUP BY driver` with aggregates |
-| `groupby('Driver')[...].transform('median')` | `percentile_cont(0.5) WITHIN GROUP (...) OVER (PARTITION BY driver)` |
-| `pivot_table(index=, columns=, aggfunc=)` | `GROUP BY` + `avg(...) FILTER (WHERE ...)` |
+| `groupby('Driver')[...].transform('median')` | CTE with `percentile_cont` + `JOIN` (Q3) |
+| `groupby('Driver')[...].transform('mean')` | `avg(...) OVER (PARTITION BY driver)` (Q7) |
+| `pivot_table(index=, columns=, aggfunc='median')` | `GROUP BY` + `percentile_cont(...) FILTER (WHERE ...)` |
 
-The middle row is the one worth internalising: `transform` and a window function
-do the same thing — aggregate within a group, then broadcast the result back
-onto every row of that group rather than collapsing the group to one row.
-`PARTITION BY` is the `groupby`; `OVER` is the `transform`.
-
-Column names are converted to `snake_case` on export. PostgreSQL folds unquoted
-identifiers to lower case, so a column created as `LapTimeSec` would need
-double-quoting in every query.
+The middle rows are the ones worth internalising. `transform` and a window
+function do the same thing: aggregate within a group, then broadcast the result
+back onto every row instead of collapsing the group. `PARTITION BY` is the
+`groupby`, `OVER` is the `transform` — but only for plain aggregates.
+PostgreSQL refuses `OVER` on ordered-set aggregates (`percentile_cont`,
+`percentile_disc`, `mode`), so a median broadcast has to be assembled by hand
+from a CTE and a join, while a mean broadcast is a one-liner.
 
 ## Limitations
 
@@ -160,13 +161,20 @@ py -m venv .venv
 ```bash
 pip install -r requirements.txt
 
-export F1_DB_URL=postgresql+psycopg2://user:password@localhost:5432/f1
+export F1_DB_URL=postgresql://user@localhost:5432/f1
 python analysis.py
 psql "$F1_DB_URL" -f queries.sql
 ```
 
+The URL carries no `+psycopg2` dialect prefix: SQLAlchemy defaults to psycopg2
+for `postgresql://`, while libpq — which `psql` uses — does not understand the
+prefixed form, so one variable serves both. If the server requires password
+authentication, put the credentials in `~/.pgpass` (mode 600) rather than in
+the URL; psycopg2 goes through libpq and picks them up too.
+
 The first run downloads session data (~1 min); later runs read from `cache/`,
-which FastF1 creates on its own.
+which the script creates on startup — `Cache.enable_cache` raises
+`NotADirectoryError` if the directory is missing.
 
 If `F1_DB_URL` is unset the script skips the database and writes
 `clean_laps.csv` instead, so the analysis still runs end to end without
@@ -177,6 +185,6 @@ PostgreSQL.
 | File | Purpose |
 |------|---------|
 | `analysis.py` | Full pipeline: load, clean, aggregate, fit, export |
-| `queries.sql` | The aggregation steps reimplemented in PostgreSQL |
+| `queries.sql` | The same aggregations in PostgreSQL, plus window functions |
 | `degradation.png` | Lap time vs tyre life by compound |
 | `requirements.txt` | Pinned dependencies |

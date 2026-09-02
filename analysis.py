@@ -13,6 +13,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+# FastF1 does not create the cache directory itself.
+os.makedirs("cache", exist_ok=True)
 fastf1.Cache.enable_cache("cache")
 
 session = fastf1.get_session(2026, "Hungary", "R")
