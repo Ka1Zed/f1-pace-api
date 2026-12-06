@@ -9,3 +9,10 @@ clean_laps.csv
 
 .vscode/
 .DS_Store
+
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.coverage
+htmlcov/
