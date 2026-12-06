@@ -1,0 +1,16 @@
+.git/
+.github/
+.venv/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+.DS_Store
+cache/
+tests/
+reports/
+clean_laps.csv
