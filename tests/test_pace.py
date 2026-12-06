@@ -5,7 +5,7 @@ from app.pace import calculate_pace
 
 def test_calculate_pace():
     result = calculate_pace([90, 85, 100, 87])
-    assert result["best_lap_seconds"] == 999
+    assert result["best_lap_seconds"] == 85
     assert result["median_lap_seconds"] == 88.5
     assert result["lap_count"] == 4
 
