@@ -142,7 +142,7 @@ Version tags trigger a separate workflow that builds and publishes Docker images
 Published images are available in [GHCR](https://github.com/users/Ka1Zed/packages/container/package/f1-pace-api).
 
 ```bash
-docker pull ghcr.io/ka1zed/f1-pace-api:v0.1.0
+docker pull ghcr.io/ka1zed/f1-pace-api:v0.2.0
 ```
 
 ## Monitoring
