@@ -39,3 +39,12 @@ def test_pace():
 def test_invalid_pace(payload):
     response = client.post("/pace", json=payload)
     assert response.status_code == 422
+
+
+def test_metrics():
+    client.get("/health")
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert "http_requests_total" in response.text
+    assert "http_request_duration_seconds_bucket" in response.text
