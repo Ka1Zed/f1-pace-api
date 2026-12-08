@@ -147,7 +147,7 @@ Release publication requires successful security and test deployment workflows.
 Published images are available in [GHCR](https://github.com/users/Ka1Zed/packages/container/package/f1-pace-api).
 
 ```bash
-docker pull ghcr.io/ka1zed/f1-pace-api:v0.2.0
+docker pull ghcr.io/ka1zed/f1-pace-api:v0.3.0
 ```
 
 ## Monitoring
@@ -198,6 +198,19 @@ Expected HTTP 422 responses are treated as successful validation checks by Locus
 
 These results describe the tested local workload, not the maximum capacity of the application.
 
+## Final release
+
+Version v0.3.0 was published on December 8, 2026.
+The release workflow completed all security, deployment,
+testing and publication jobs.
+
+- [Release workflow](https://github.com/Ka1Zed/f1-pace-api/actions/runs/48115785258)
+- [Container registry](https://github.com/users/Ka1Zed/packages/container/package/f1-pace-api)
+- [Release verification](reports/release/v0.3.0-verification.log)
+
+The published image was pulled without authentication
+and deployed by digest from a clean checkout of v0.3.0.
+
 ## Project report
 
 See [REPORT.md](REPORT.md) for the course requirements, implementation details and verification evidence.
@@ -243,7 +256,7 @@ for the controlled failure and recovery experiment.
 To deploy a published version:
 
 ```bash
-bash scripts/deploy.sh ghcr.io/ka1zed/f1-pace-api:v0.2.0
+bash scripts/deploy.sh ghcr.io/ka1zed/f1-pace-api:v0.3.0
 ```
 
 For an exact deployment, use an immutable image digest

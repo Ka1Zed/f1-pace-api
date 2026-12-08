@@ -1,0 +1,51 @@
+Tue Dec  8 17:21:51 UTC 2026
+=== Release manifest ===
+Name:      ghcr.io/ka1zed/f1-pace-api:v0.3.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:8680f023fed23a2794270e1bacb09ba046ed1077d681c7287efe6862849c90a6
+
+Manifests:
+  Name:        ghcr.io/ka1zed/f1-pace-api:v0.3.0@sha256:64a7b83718d6467bb9bf3d2fef5404c5ac9209f01a7398e6c6a0dcbaf6a65215
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+
+  Name:        ghcr.io/ka1zed/f1-pace-api:v0.3.0@sha256:2d5bd518c187a55a312c365b949ce9e822555b4e623d44c924b77b2e3fed6fa4
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+
+  Name:        ghcr.io/ka1zed/f1-pace-api:v0.3.0@sha256:0c24e924491cb8baa93a928e840f1733646695da62dd3c9722009aa66e5cab91
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations:
+    vnd.docker.reference.digest: sha256:64a7b83718d6467bb9bf3d2fef5404c5ac9209f01a7398e6c6a0dcbaf6a65215
+    vnd.docker.reference.type:   attestation-manifest
+
+  Name:        ghcr.io/ka1zed/f1-pace-api:v0.3.0@sha256:8f35d0a5017db09c03b0d6ff7f7f9a9d082bedfd2d89d0fe5994d9f2037f0b91
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations:
+    vnd.docker.reference.digest: sha256:2d5bd518c187a55a312c365b949ce9e822555b4e623d44c924b77b2e3fed6fa4
+    vnd.docker.reference.type:   attestation-manifest
+=== Running containers ===
+CONTAINER ID   IMAGE                       COMMAND                  CREATED              STATUS                        PORTS                      NAMES
+404b1c445815   grafana/grafana:12.4.16     "/run.sh"                About a minute ago   Up About a minute             127.0.0.1:3003->3000/tcp   f1-pace-release-check-grafana-1
+15c1f7a6fb61   prom/alertmanager:v0.35.1   "/bin/alertmanager -…"   About a minute ago   Up About a minute             127.0.0.1:9095->9093/tcp   f1-pace-release-check-alertmanager-1
+0c0b2aad246c   prom/prometheus:v3.15.1     "/bin/prometheus --c…"   About a minute ago   Up About a minute             127.0.0.1:9094->9090/tcp   f1-pace-release-check-prometheus-1
+0df435540991   python:3.12-slim            "python -u /receiver…"   About a minute ago   Up About a minute                                        f1-pace-release-check-alert-receiver-1
+3deed1d897e6   8680f023fed2                "python -m uvicorn a…"   About a minute ago   Up About a minute (healthy)   127.0.0.1:8003->8000/tcp   f1-pace-release-check-api-1
+=== Image revision ===
+{"com.docker.compose.config-hash":"68372e391742ee6ccc57be5fb16b59c27a7575f66f497d03f2e74786abac6f61","com.docker.compose.container-number":"1","com.docker.compose.depends_on":"","com.docker.compose.image":"sha256:2d5bd518c187a55a312c365b949ce9e822555b4e623d44c924b77b2e3fed6fa4","com.docker.compose.oneoff":"False","com.docker.compose.project":"f1-pace-release-check","com.docker.compose.project.config_files":"/var/folders/wz/n9c2d1nd21x8n9wtlgyv7hv00000gn/T/tmp.Rjc1CyQu3n/docker-compose.yml,/var/folders/wz/n9c2d1nd21x8n9wtlgyv7hv00000gn/T/tmp.Rjc1CyQu3n/compose.deploy.yml","com.docker.compose.project.working_dir":"/var/folders/wz/n9c2d1nd21x8n9wtlgyv7hv00000gn/T/tmp.Rjc1CyQu3n","com.docker.compose.service":"api","com.docker.compose.version":"5.8.1","org.opencontainers.image.revision":"842fcbf527e72ff7968a084e742b6764bd83ebb1","org.opencontainers.image.source":"https://github.com/Ka1Zed/f1-pace-api","org.opencontainers.image.version":"v0.3.0"}
+=== Health ===
+{"status":"ok"}
+=== Pace ===
+{"best_lap_seconds":85.0,"median_lap_seconds":88.5,"lap_count":4}
+=== Metrics ===
+http_requests_total{endpoint="/health",method="GET",status="200"} 11.0
+http_requests_total{endpoint="/pace",method="POST",status="200"} 2.0
+=== Monitoring ===
+Prometheus Server is Ready.
+{
+  "database": "ok",
+  "version": "12.4.16",
+  "commit": "6bf038d944ff25d71dcdc5ebc527e2b0f7b051e6"
+}OK
