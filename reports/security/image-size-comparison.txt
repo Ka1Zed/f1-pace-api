@@ -1,0 +1,2 @@
+[ghcr.io/ka1zed/f1-pace-api:v0.2.0] linux/arm64 Size: 227722172 bytes
+[f1-pace-api:security-test] linux/arm64 Size: 245839189 bytes
