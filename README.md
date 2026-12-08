@@ -201,4 +201,3 @@ See [REPORT.md](REPORT.md) for the course requirements, implementation details a
 - [Infrastructure architecture](INFRASTRUCTURE.md)
 - [Development guidelines](CONTRIBUTING.md)
 - [DevOps journal](DEVOPS_JOURNAL.md)
-
