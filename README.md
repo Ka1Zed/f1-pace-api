@@ -1,4 +1,3 @@
-
 # F1 Pace API
 
 A REST API for Formula 1 race pace analysis with automated testing, CI/CD, Docker containerization, monitoring and load testing.
@@ -27,8 +26,12 @@ The original analysis, including tyre degradation and FastF1 data processing, is
 | CI/CD | GitHub Actions |
 | Containers | Docker, Docker Compose |
 | Registry | GitHub Container Registry |
-| Monitoring | Prometheus, Grafana |
+| Monitoring | Prometheus, Grafana, Alertmanager |
+| Logging | Grafana Alloy, Loki |
+| Security | Gitleaks, pip-audit, Trivy |
 | Load testing | Locust |
+
+The API performs calculations on supplied lap times. It does not download Formula 1 data or predict tyre wear.
 
 ## Architecture
 
@@ -67,7 +70,7 @@ Grafana is automatically configured with a Prometheus data source and a monitori
 Stop the infrastructure:
 
 ```bash
-docker compose down
+docker compose --profile logs down
 ```
 
 ## API examples
@@ -127,8 +130,8 @@ python -m uvicorn app.main:app --reload
 
 ```bash
 python -m pytest -v
-ruff check app tests
-ruff format --check app tests
+ruff check app tests monitoring/alertmanager/receiver.py
+ruff format --check app tests monitoring/alertmanager/receiver.py
 ```
 
 The project contains 15 automated test cases covering calculations, validation, HTTP endpoints and application metrics.
@@ -138,6 +141,8 @@ The project contains 15 automated test cases covering calculations, validation, 
 GitHub Actions runs tests and code quality checks on pushes and pull requests targeting the main branch.
 
 Version tags trigger a separate workflow that builds and publishes Docker images for linux/amd64 and linux/arm64.
+
+Release publication requires successful security and test deployment workflows.
 
 Published images are available in [GHCR](https://github.com/users/Ka1Zed/packages/container/package/f1-pace-api).
 
@@ -166,13 +171,14 @@ Start the infrastructure and install the load testing dependency:
 ```bash
 python -m pip install -r requirements-load.txt
 
-mkdir -p reports/load-test
+RUN_DIR="reports/local-runs/$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$RUN_DIR"
 
 python -m locust --headless \
   --host http://localhost:8000 \
   -u 20 -r 5 -t 2m \
-  --csv reports/load-test/results \
-  --html reports/load-test/report.html
+  --csv "$RUN_DIR/results" \
+  --html "$RUN_DIR/report.html"
 ```
 
 Results obtained on December 7, 2026:
@@ -201,6 +207,9 @@ See [REPORT.md](REPORT.md) for the course requirements, implementation details a
 - [Infrastructure architecture](INFRASTRUCTURE.md)
 - [Development guidelines](CONTRIBUTING.md)
 - [DevOps journal](DEVOPS_JOURNAL.md)
+- [Security audit](reports/security/README.md)
+- [Deployment and rollback](reports/deployment/README.md)
+- [Incident report](reports/incident/README.md)
 
 ## Alerting and centralized logging
 
@@ -228,3 +237,26 @@ for trusted local development only.
 
 See the [incident report](reports/incident/README.md)
 for the controlled failure and recovery experiment.
+
+## Deployment and rollback
+
+To deploy a published version:
+
+```bash
+bash scripts/deploy.sh ghcr.io/ka1zed/f1-pace-api:v0.2.0
+```
+
+For an exact deployment, use an immutable image digest
+instead of a mutable tag. The script reuses a locally
+available image and pulls it if missing.
+
+Rollback is performed by deploying the previous image.
+Container replacement may cause brief downtime.
+Automatic rollback is not implemented.
+
+See [deployment experiments](reports/deployment/README.md).
+
+The Loki panels require the logs profile. Alloy accesses
+the Docker API through the Docker socket. A read-only
+socket mount does not restrict Docker API operations.
+Use this profile only in a trusted local environment.
