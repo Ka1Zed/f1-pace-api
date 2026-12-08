@@ -16,3 +16,5 @@ clean_laps.csv
 !.env.example
 .coverage
 htmlcov/
+
+reports/local-runs/

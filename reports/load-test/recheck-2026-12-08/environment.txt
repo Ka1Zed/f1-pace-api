@@ -1,0 +1,43 @@
+Tue Dec  8 16:55:57 UTC 2026
+eee36ff91d707ddcfbeb4d6112059f577f748896
+ M .gitignore
+ M DEVOPS_JOURNAL.md
+ M README.md
+ M REPORT.md
+ M locustfile.py
+ M scripts/deploy.sh
+?? reports/load-test/recheck-2026-12-08/
+sha256:f0205ff84bbb8cddaa00b89eb198fbc8c557944e48c651e2eeabcce4cbc25791
+diff --git a/locustfile.py b/locustfile.py
+index 379f4ab..507bb8b 100644
+--- a/locustfile.py
++++ b/locustfile.py
+@@ -10,10 +10,26 @@ class PaceUser(HttpUser):
+
+     @task(4)
+     def pace(self):
+-        self.client.post(
++        with self.client.post(
+             "/pace",
+             json={"lap_times_seconds": [90, 85, 100, 87]},
+-        )
++            catch_response=True,
++        ) as response:
++            if response.status_code != 200:
++                response.failure("Expected HTTP 200")
++                return
++
++            expected = {
++                "best_lap_seconds": 85.0,
++                "median_lap_seconds": 88.5,
++                "lap_count": 4,
++            }
++
++            try:
++                if response.json() != expected:
++                    response.failure("Incorrect pace calculation")
++            except ValueError:
++                response.failure("Invalid JSON response")
+
+     @task(1)
+     def invalid_pace(self):
