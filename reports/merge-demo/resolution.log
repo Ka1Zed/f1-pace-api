@@ -1,0 +1,17 @@
+Checks: pytest and Ruff
+*   2230e2c Resolve merge conflict and combine acceptance checks
+|\  
+| * 7e0a0e6 Add Ruff acceptance check
+* | ab7fa9b Add pytest acceptance check
+|/  
+* c7e8cd2 Add merge conflict demonstration baseline
+*   3a3e1ef Merge pull request #7 from Ka1Zed/feature/docs-improvements
+|\  
+| * b94f949 Fix README whitespace
+| * 1609778 Improve documentation and development guidelines
+|/  
+* fa57e67 Update final release documentation
+*   af24121 Merge pull request #6 from Ka1Zed/feature/docs
+|\  
+| * e529fac Add project documentation and final report
+|/  
