@@ -1,0 +1,29 @@
+On branch feature/merge-demo
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   reports/merge-demo/acceptance.txt
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	reports/merge-demo/conflict.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+<<<<<<< HEAD
+Checks: pytest
+=======
+Checks: Ruff
+>>>>>>> demo/alternative
+diff --cc reports/merge-demo/acceptance.txt
+index 9bc7ef9,5763ce4..0000000
+--- a/reports/merge-demo/acceptance.txt
++++ b/reports/merge-demo/acceptance.txt
+@@@ -1,1 -1,1 +1,5 @@@
+++<<<<<<< HEAD
+ +Checks: pytest
+++=======
++ Checks: Ruff
+++>>>>>>> demo/alternative
