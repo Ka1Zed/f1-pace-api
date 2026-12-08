@@ -87,3 +87,27 @@ flowchart LR
 
 База данных не требуется, поскольку API обрабатывает
 переданные времена кругов и не хранит пользовательское состояние.
+
+## 6. Расширенная наблюдаемость
+
+```mermaid
+flowchart LR
+    API[FastAPI] -->|Metrics| PROM[Prometheus]
+    PROM -->|Alert rules| AM[Alertmanager]
+    AM -->|Webhook| REC[Alert receiver]
+    PROM --> GRAF[Grafana]
+
+    API -->|Logs| ALLOY[Grafana Alloy]
+    REC -->|Logs| ALLOY
+    AM -->|Logs| ALLOY
+    PROM -->|Logs| ALLOY
+
+    ALLOY --> LOKI[Loki]
+    LOKI --> GRAF
+```
+
+Alertmanager отправляет уведомления о недоступности
+и восстановлении API.
+
+Alloy и Loki запускаются в отдельном профиле logs.
+Данные Loki и состояние Alloy хранятся в именованных томах.

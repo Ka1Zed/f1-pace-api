@@ -252,6 +252,25 @@ Docker-образов. Экспериментально подтверждены
 - [Workflow тестового развёртывания](.github/workflows/deployment.yml)
 - [Workflow публикации](.github/workflows/release.yml)
 
+### Оповещения, логирование и моделирование инцидента
+
+Настроены Prometheus Alert Rules, Alertmanager и локальный
+webhook-получатель уведомлений.
+
+Проведён контролируемый эксперимент с остановкой API.
+Подтверждена доставка уведомлений firing и resolved.
+
+Grafana Alloy и Loki обеспечивают централизованный
+сбор и поиск журналов выбранных сервисов.
+
+- [Отчёт об инциденте](reports/incident/README.md)
+- [Правила оповещения](monitoring/alert_rules.yml)
+- [Конфигурация Alertmanager](monitoring/alertmanager/alertmanager.yml)
+- [Конфигурация Loki](monitoring/loki/loki.yml)
+- [Конфигурация Alloy](monitoring/alloy/config.alloy)
+- [Обновлённый дашборд](monitoring/grafana/dashboards/f1-pace.json)
+
+
 ## 9. Заключение
 
 Реализован воспроизводимый процесс разработки, проверки,
