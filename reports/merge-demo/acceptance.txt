@@ -1,1 +1,1 @@
-Checks: pending
+Checks: Ruff
