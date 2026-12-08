@@ -1,0 +1,5 @@
+Container=edfad237502cd75e9a1bfd06176cd2b302b756f79b4af0e995e8bdb57a6d69b3 Image=sha256:7b4917408a3f35d8c04e0100a2e16c851fe11278ad8d610bca4be8ef2f94e77c
+DRIVER    VOLUME NAME
+local     f1-pace-deploy-test_grafana-data
+local     f1-pace-deploy-test_prometheus-data
+{"status":"ok"}

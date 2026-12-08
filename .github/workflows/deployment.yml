@@ -1,0 +1,90 @@
+
+name: Test deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deployment:
+    runs-on: ubuntu-latest
+
+    env:
+      COMPOSE_PROJECT_NAME: f1-pace-deploy-test
+      API_PORT: "8002"
+      PROMETHEUS_PORT: "9092"
+      GRAFANA_PORT: "3002"
+      STABLE_IMAGE: ghcr.io/ka1zed/f1-pace-api:v0.2.0
+      CANDIDATE_IMAGE: f1-pace-api:ci-candidate
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build candidate
+        run: docker build --pull -t "$CANDIDATE_IMAGE" .
+
+      - name: Deploy stable version
+        run: bash scripts/deploy.sh "$STABLE_IMAGE"
+
+      - name: Save stable state
+        run: |
+          echo "STABLE_ID=$(docker inspect -f '{{.Image}}' f1-pace-deploy-test-api-1)" >> "$GITHUB_ENV"
+          curl -fsS http://localhost:8002/health
+
+      - name: Deploy candidate
+        run: bash scripts/deploy.sh "$CANDIDATE_IMAGE"
+
+      - name: Verify update
+        run: |
+          CANDIDATE_ID=$(docker inspect -f '{{.Image}}' f1-pace-deploy-test-api-1)
+          test "$CANDIDATE_ID" != "$STABLE_ID"
+          test "$CANDIDATE_ID" = "$(docker image inspect -f '{{.Id}}' "$CANDIDATE_IMAGE")"
+
+          curl -fsS http://localhost:8002/health
+          curl -fsS -X POST http://localhost:8002/pace \
+            -H "Content-Type: application/json" \
+            -d '{"lap_times_seconds":[90,85,100,87]}' \
+            | python -c 'import json,sys; assert json.load(sys.stdin) == {"best_lap_seconds":85.0,"median_lap_seconds":88.5,"lap_count":4}'
+
+      - name: Verify idempotence
+        run: |
+          BEFORE=$(docker inspect -f '{{.Id}}' f1-pace-deploy-test-api-1)
+          bash scripts/deploy.sh "$CANDIDATE_IMAGE"
+          AFTER=$(docker inspect -f '{{.Id}}' f1-pace-deploy-test-api-1)
+
+          test "$BEFORE" = "$AFTER"
+          echo "Idempotence: PASS"
+
+      - name: Rollback
+        run: bash scripts/deploy.sh "$STABLE_IMAGE"
+
+      - name: Verify rollback
+        run: |
+          CURRENT_ID=$(docker inspect -f '{{.Image}}' f1-pace-deploy-test-api-1)
+          test "$CURRENT_ID" = "$STABLE_ID"
+
+          curl -fsS http://localhost:8002/health
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:9092/-/ready
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:3002/api/health
+
+          docker volume inspect f1-pace-deploy-test_prometheus-data
+          docker volume inspect f1-pace-deploy-test_grafana-data
+
+          echo "Rollback: PASS"
+
+      - name: Show logs
+        if: always()
+        run: |
+          API_IMAGE="$STABLE_IMAGE" docker compose \
+            -f docker-compose.yml -f compose.deploy.yml logs --tail=100
+
+      - name: Cleanup
+        if: always()
+        run: |
+          API_IMAGE="$STABLE_IMAGE" docker compose \
+            -f docker-compose.yml -f compose.deploy.yml down -v
