@@ -201,3 +201,30 @@ See [REPORT.md](REPORT.md) for the course requirements, implementation details a
 - [Infrastructure architecture](INFRASTRUCTURE.md)
 - [Development guidelines](CONTRIBUTING.md)
 - [DevOps journal](DEVOPS_JOURNAL.md)
+
+## Alerting and centralized logging
+
+The default Docker Compose stack includes Prometheus,
+Grafana, Alertmanager and a local webhook receiver.
+
+To enable centralized logging:
+
+```bash
+docker compose --profile logs up --build -d
+```
+
+Grafana Alloy collects logs from the selected project
+containers and sends them to Loki.
+
+- Grafana: http://localhost:3000
+- Prometheus Alerts: http://localhost:9090/alerts
+- Alertmanager: http://localhost:9093
+
+The dashboard includes API logs and incident notifications.
+Loki panels require the optional logs profile.
+
+The logs profile accesses the Docker socket and is intended
+for trusted local development only.
+
+See the [incident report](reports/incident/README.md)
+for the controlled failure and recovery experiment.

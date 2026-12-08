@@ -1,0 +1,12 @@
+
+groups:
+  - name: f1-pace-availability
+    rules:
+      - alert: F1PaceApiDown
+        expr: up{job="f1-pace-api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "F1 Pace API is unavailable"
+          description: "Prometheus cannot scrape the API for 15 seconds."

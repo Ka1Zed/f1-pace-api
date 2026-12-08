@@ -24,11 +24,59 @@ services:
       - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
       - prometheus-data:/prometheus
     restart: unless-stopped
     depends_on:
       api:
         condition: service_healthy
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    restart: unless-stopped
+    depends_on:
+      - alert-receiver
+
+  alert-receiver:
+    image: python:3.12-slim
+    user: "65534:65534"
+    command: ["python", "-u", "/receiver.py"]
+    volumes:
+      - ./monitoring/alertmanager/receiver.py:/receiver.py:ro
+    restart: unless-stopped
+
+
+  loki:
+    image: grafana/loki:3.7.11
+    profiles: ["logs"]
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/config.yml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    profiles: ["logs"]
+    user: "0:0"
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-f1-pace-api}
+    command:
+      - run
+      - --storage.path=/var/lib/alloy
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy
+    restart: unless-stopped
+    depends_on:
+      - loki
 
   grafana:
     image: grafana/grafana:12.4.16
@@ -49,3 +97,6 @@ services:
 volumes:
   prometheus-data:
   grafana-data:
+  alertmanager-data:
+  loki-data:
+  alloy-data:
