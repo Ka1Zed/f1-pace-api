@@ -1,4 +1,4 @@
-[English](README.md) | [Русский](README.ru.md)
+[English](README.analysis.md) | [Русский](README.ru.md)
 
 # F1 Race Pace & Tyre Degradation — Hungarian GP 2026
 
@@ -159,7 +159,7 @@ py -m venv .venv
 ```
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-analysis.txt
 
 export F1_DB_URL=postgresql://user@localhost:5432/f1
 python analysis.py
@@ -187,4 +187,4 @@ PostgreSQL.
 | `analysis.py` | Full pipeline: load, clean, aggregate, fit, export |
 | `queries.sql` | The same aggregations in PostgreSQL, plus window functions |
 | `degradation.png` | Lap time vs tyre life by compound |
-| `requirements.txt` | Pinned dependencies |
+| `requirements-analysis.txt` | Pinned dependencies |

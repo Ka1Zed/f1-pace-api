@@ -195,3 +195,10 @@ These results describe the tested local workload, not the maximum capacity of th
 ## Project report
 
 See [REPORT.md](REPORT.md) for the course requirements, implementation details and verification evidence.
+
+## Additional documentation
+
+- [Infrastructure architecture](INFRASTRUCTURE.md)
+- [Development guidelines](CONTRIBUTING.md)
+- [DevOps journal](DEVOPS_JOURNAL.md)
+
