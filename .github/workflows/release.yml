@@ -7,11 +7,21 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
+  security:
+    uses: ./.github/workflows/security.yml
+
+  deployment:
+    uses: ./.github/workflows/deployment.yml
+
   publish:
+    needs: [security, deployment]
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout repository
