@@ -1,1 +1,1 @@
-Checks: pytest
+Checks: pytest and Ruff
