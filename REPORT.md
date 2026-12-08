@@ -27,7 +27,7 @@
 | 6 | Статический анализ | [Конфигурация Ruff](pyproject.toml) |
 | 7 | Docker Compose | [docker-compose.yml](docker-compose.yml), [Dockerfile](Dockerfile) |
 | 8 | Версионирование образов | [GHCR](https://github.com/users/Ka1Zed/packages/container/package/f1-pace-api), [workflow публикации](.github/workflows/release.yml) |
-| 9 | Мониторинг | [Prometheus](monitoring/prometheus.yml), [Grafana](monitoring/grafana/), [скриншот](reports/screenshots/grafana-after-load.png) |
+| 9 | Мониторинг | [Prometheus](monitoring/prometheus.yml), [Grafana](monitoring/grafana/dashboards/f1-pace.json), [скриншот](reports/screenshots/grafana-after-load.png) |
 | 10 | Нагрузочное тестирование | [Locust](locustfile.py), [CSV](reports/load-test/results_stats.csv), [HTML-отчёт](reports/load-test/report.html) |
 
 ## 3. Git и безопасность
@@ -190,7 +190,28 @@ Grafana отображает эти ответы как HTTP-ошибки кли
 - [Ошибки](reports/load-test/results_failures.csv)
 - [HTML-отчёт](reports/load-test/report.html)
 
-## 8. Заключение
+## 8. Возникшие проблемы и их устранение
+
+| Проблема | Причина | Решение |
+|---|---|---|
+| HTTP 500 при некорректном вводе | Необработанное исключение ValueError | Обработка исключения с возвратом HTTP 422 |
+| Ошибки Ruff I001 | Неправильный порядок импортов | Исправление импортов и форматирование |
+| Неуспешный CI | Намеренно изменённое ожидаемое значение в тесте | Восстановление правильного значения |
+| Docker Compose не находил конфигурацию | Имя файла docker_compose.yml | Переименование в docker-compose.yml |
+| Grafana не находила дашборд | Неправильное расположение конфигурации provisioning | Перенос файла и перезапуск Grafana |
+| Ошибка подключения к контейнеру | Приложение ещё не завершило запуск | Повторные запросы curl |
+| Образ GHCR временно недоступен | Вероятная задержка после публикации | Повторное скачивание образа |
+
+Все перечисленные проблемы устранены, работоспособность подтверждена тестами и повторным развёртыванием.
+
+### Дополнительные материалы по РПД
+
+- [Схемы инфраструктуры](INFRASTRUCTURE.md)
+- [Регламент разработки и версионирования](CONTRIBUTING.md)
+- [Шаблон Pull Request](.github/pull_request_template.md)
+- [Журнал выполненных команд](DEVOPS_JOURNAL.md)
+
+## 9. Заключение
 
 Реализован воспроизводимый процесс разработки, проверки,
 контейнеризации, публикации и мониторинга REST-сервиса.

@@ -1,4 +1,4 @@
-[English](README.md) | [Русский](README.ru.md)
+[English](README.analysis.md) | [Русский](README.ru.md)
 
 # Гоночный темп и деградация шин — Гран-при Венгрии 2026
 
@@ -173,7 +173,7 @@ py -m venv .venv
 ```
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-analysis.txt
 
 export F1_DB_URL=postgresql://user@localhost:5432/f1
 python analysis.py
@@ -201,4 +201,4 @@ psql "$F1_DB_URL" -f queries.sql
 | `analysis.py` | Весь пайплайн: загрузка, очистка, агрегация, аппроксимация, выгрузка |
 | `queries.sql` | Те же агрегации в PostgreSQL плюс оконные функции |
 | `degradation.png` | Время круга и возраст шин по компаундам |
-| `requirements.txt` | Зафиксированные зависимости |
+| `requirements-analysis.txt` | Зафиксированные зависимости |
