@@ -1,0 +1,4 @@
+
+services:
+  api:
+    image: ${API_IMAGE:?Specify API_IMAGE}
